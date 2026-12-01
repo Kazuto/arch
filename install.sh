@@ -272,6 +272,7 @@ install_packages() {
     ttf-jetbrains-mono-nerd # Nerd Font with icons
     ttf-nerd-fonts-symbols  # Additional Nerd Font symbols
     ttf-firacode-nerd
+    ttf-lato                # The lock screen's clock
     ttf-fira-code
     ttf-fira-mono
   )
@@ -418,7 +419,9 @@ install_packages() {
     catppuccin-gtk-theme-mocha
     grimblast-git # Screenshot utility wrapper
     gtk-engine-murrine          # GTK2 murrine engine
+    hyprlock    # Lock screen (lock.sh)
     hyprpicker
+    imagemagick # Wallpaper splitting and the lock screen's media cover
     keyd
     libinput-gestures # Touchpad gestures
     quickshell-git    # Qt/QML-based widget toolkit for overlays

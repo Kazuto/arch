@@ -2,7 +2,7 @@
   "buttons": [
     {
       "label": "Lock",
-      "action": "swaylock",
+      "action": "~/.config/hypr/lock.sh",
       "text": "Lock",
       "keybind": "l",
       "icon": "/home/kazuto/.config/wleave/icons/lock.svg"
