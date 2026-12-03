@@ -213,6 +213,8 @@ hl.window_rule({
   match = { class = "^(steam_app_.*)$" },
 
   workspace = "3",
+  -- A controller doesn't count as activity, so hypridle would lock mid-game
+  idle_inhibit = "fullscreen",
 })
 
 hl.window_rule({

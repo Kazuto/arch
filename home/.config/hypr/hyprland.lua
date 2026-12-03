@@ -49,6 +49,7 @@ hl.monitor({
 hl.on("hyprland.start", function()
 	hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'")
 	hl.exec_cmd("quickshell")
+	hl.exec_cmd("hypridle")
 	hl.exec_cmd("wl-paste --watch cliphist store")
 
 	hl.exec_cmd("awww-daemon")
