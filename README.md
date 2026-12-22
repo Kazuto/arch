@@ -10,7 +10,7 @@ The script (`install.sh`) automatically installs and configures:
 - **Waybar** - Status bar with 7 custom scripts
 - **Rofi** - Application launcher
 - **Dunst** - Notification daemon
-- **SDDM Theme** - Corners theme with Catppuccin Mocha colors
+- **SDDM Theme** - The lock screen's look, with each monitor's blurred wallpaper
 - **GTK Theming** - Catppuccin Mocha theme
 - **18 Desktop Addons** - File managers, utilities, and tools
 - **50+ Packages** - All dependencies and tools
@@ -67,11 +67,10 @@ sudo reboot
 
 ### Login Manager
 
-The system will boot to **SDDM** with the Corners theme (Catppuccin Mocha colors):
-- The theme features a clean, minimal design with UI controls in corners
-- Select Hyprland session from the session button (bottom left)
-- Enter your username and password
-- Power options in bottom right corner
+The system will boot to **SDDM** with the `mocha-lock` theme, which looks like the lock screen:
+- The clock, date and blurred wallpaper of `hyprlock.conf` on every monitor
+- Type your password into the field on the ultrawide; it logs in the last user
+- The session (click to switch), restart and power off sit in its bottom right corner
 
 See [SDDM Theme Customization](#sddm-theme-customization) below for wallpaper and color changes.
 
@@ -114,7 +113,7 @@ The keyd service maps Caps Lock to a Hyper modifier:
 - **Waybar** - Status bar
 - **Rofi** - Application launcher
 - **Dunst** - Notification daemon
-- **SDDM** - Login manager with Corners theme (Catppuccin Mocha)
+- **SDDM** - Login manager, themed like the lock screen
 
 ### Utilities
 
@@ -178,6 +177,7 @@ sudo stow --adopt -t / system   # System configs
 /etc/sddm.conf.d/monitors.conf → <install-dir>/system/etc/sddm.conf.d/monitors.conf
 /usr/share/sddm/scripts/Xsetup-monitors → <install-dir>/system/usr/share/sddm/scripts/Xsetup-monitors
 /usr/share/sddm/themes/corners-catppuccin/ → <install-dir>/system/usr/share/sddm/themes/corners-catppuccin/
+/usr/share/sddm/themes/mocha-lock/ → <install-dir>/system/usr/share/sddm/themes/mocha-lock/
 ```
 
 **Benefits of using stow:**
@@ -272,45 +272,17 @@ sudo stow --adopt -t / system   # System configs
 
 ## SDDM Theme Customization
 
-The SDDM login screen uses the Corners theme with Catppuccin Mocha colors.
+The login screen uses `mocha-lock`, which copies the layout of `home/.config/hypr/hyprlock.conf`: the same fonts, sizes, positions, shadows and password field. Weather and media are left out, since nothing provides them before login. When you change `hyprlock.conf`, change the QML in `system/usr/share/sddm/themes/mocha-lock/` along with it.
 
-### Changing the Wallpaper
+### Backgrounds
 
-1. Add your wallpaper to the backgrounds folder:
-   ```bash
-   sudo cp /path/to/your-wallpaper.png /usr/share/sddm/themes/corners-catppuccin/backgrounds/
-   ```
+The greeter can't open AVIF or blur like hyprlock, so `login-backgrounds.sh` renders what awww shows on each monitor into the theme's `backgrounds/` folder, blurred and darkened with the `$blur_*`, `$brightness` and `$vibrancy` settings from `hyprlock.conf`. Each image is named after its monitor's position, which `Xsetup-monitors` gives the login screen too. `login-backgrounds.path` runs it whenever Quickshell sets a wallpaper. To run it by hand:
 
-2. Edit the theme configuration:
-   ```bash
-   sudo nvim /usr/share/sddm/themes/corners-catppuccin/theme.conf
-   ```
-
-3. Update the `BgSource` line:
-   ```ini
-   BgSource="backgrounds/your-wallpaper.png"
-   ```
-
-### Customizing Colors
-
-Edit `/usr/share/sddm/themes/corners-catppuccin/theme.conf` to customize colors:
-
-```ini
-# Current Catppuccin Mocha colors:
-InputBorderColor="#cba6f7"      # Mauve - input field border
-LoginButtonColor="#89b4fa"      # Blue - login button
-UserBorderColor="#b4befe"       # Lavender - user avatar border
-PowerButtonColor="#f38ba8"      # Red - power button
-SessionButtonColor="#b4befe"    # Lavender - session button
+```bash
+systemctl --user start login-backgrounds.service
 ```
 
-Other customization options:
-- `FontFamily` - Change font (default: JetBrainsMono Nerd Font)
-- `Scale` - Adjust UI size (default: 1.2, try 1.0-2.0)
-- `Radius` - Corner radius (default: 10, set 0 for sharp corners)
-- `Padding` - Distance from screen edges (default: 50)
-
-See the [theme README](system/usr/share/sddm/themes/corners-catppuccin/README.md) for full options.
+The previous Corners theme is still in the repo. To switch back, set `Current=corners-catppuccin` in `system/etc/sddm.conf.d/theme.conf`.
 
 ### Monitor Layout
 

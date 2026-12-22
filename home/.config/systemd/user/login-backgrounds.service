@@ -1,0 +1,7 @@
+[Unit]
+Description=Blur the wallpaper for the login screen
+
+[Service]
+Type=oneshot
+Nice=10
+ExecStart=%h/.config/hypr/login-backgrounds.sh

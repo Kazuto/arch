@@ -137,6 +137,7 @@ install_packages() {
     qt5-graphicaleffects # SDDM theme dependencies
     qt5-quickcontrols2
     qt5-svg
+    qt6-5compat # The login screen's text shadow
     socat    # Socket communication (for QuickShell IPC)
     usbutils
     viewnior
@@ -615,6 +616,14 @@ configure_services() {
     log_success "SDDM enabled"
   else
     log_info "SDDM already enabled"
+  fi
+
+  # The login screen shows the lock screen's backgrounds, made now and after each new wallpaper
+  if [[ -f ~/.config/systemd/user/login-backgrounds.path ]]; then
+    systemctl --user daemon-reload
+    systemctl --user enable --now login-backgrounds.path 2>&1 | tee -a "$INSTALL_LOG"
+    systemctl --user start login-backgrounds.service 2>&1 | tee -a "$INSTALL_LOG" ||
+      log_warning "Login screen backgrounds come with the next wallpaper change (needs Hyprland running)"
   fi
 
   # Enable and start libinput-gestures user service

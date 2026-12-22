@@ -1,0 +1,9 @@
+[SddmGreeterTheme]
+Name=mocha-lock
+Description=The lock screen from hyprlock.conf, as a login screen
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+QtVersion=6
+Theme-Id=mocha-lock
+Theme-API=2.0

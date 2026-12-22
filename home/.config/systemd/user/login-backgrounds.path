@@ -1,0 +1,9 @@
+[Unit]
+Description=Update the login screen's backgrounds when the wallpaper changes
+
+[Path]
+# Quickshell writes this after each new wallpaper
+PathChanged=%h/.cache/quickshell/current_wallpaper
+
+[Install]
+WantedBy=default.target
