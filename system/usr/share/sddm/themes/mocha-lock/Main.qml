@@ -97,13 +97,14 @@ Rectangle {
         }
 
         // PASSWORD
-        // Only on the primary monitor, which Xsetup-monitors makes the ultrawide
+        // On every monitor, unlike hyprlock: when Xsetup-monitors fails, the ultrawide can stay
+        // dark or another monitor can end up primary. The keys go to the primary monitor's
+        // field, or to the one on the monitor last clicked.
         PasswordField {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 60
-            visible: primaryScreen
-            focus: primaryScreen
+            focus: true
             user: root.user
             session: sessionBar.session
         }
@@ -115,7 +116,6 @@ Rectangle {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: 40
-            visible: primaryScreen
         }
     }
 }

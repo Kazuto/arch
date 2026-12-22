@@ -69,8 +69,8 @@ sudo reboot
 
 The system will boot to **SDDM** with the `mocha-lock` theme, which looks like the lock screen:
 - The clock, date and blurred wallpaper of `hyprlock.conf` on every monitor
-- Type your password into the field on the ultrawide; it logs in the last user
-- The session (click to switch), restart and power off sit in its bottom right corner
+- Type your password into the field at the bottom; it logs in the last user. Every monitor has one, so a monitor that stays dark can't lock you out. The ultrawide's takes the keys; click another monitor to type there
+- The session (click to switch), restart and power off sit in the bottom right corner
 
 See [SDDM Theme Customization](#sddm-theme-customization) below for wallpaper and color changes.
 
@@ -286,7 +286,11 @@ The previous Corners theme is still in the repo. To switch back, set `Current=co
 
 ### Monitor Layout
 
-The SDDM greeter runs on X11 and doesn't read the Hyprland config, so `Xsetup-monitors` rotates and positions the monitors with `xrandr` before the login screen appears. It matches monitors by EDID serial/model name the same way `hyprland.lua` uses `desc:`, so update both together when the monitor setup changes.
+The SDDM greeter runs on X11 and doesn't read the Hyprland config, so `Xsetup-monitors` rotates and positions the monitors with `xrandr` before the login screen appears. It matches monitors by EDID serial/model name the same way `hyprland.lua` uses `desc:`, so update both together when the monitor setup changes. SDDM throws away the script's output, so it writes `xrandr` errors and the resulting layout to the journal:
+
+```bash
+journalctl -t Xsetup-monitors -b
+```
 
 ## Differences from NixOS Config
 

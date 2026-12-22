@@ -4,10 +4,21 @@
 # The greeter runs on X11 and knows nothing about the monitor layout in hyprland.lua, so the
 # vertical monitors show up unrotated. Mirror that layout here. Like Hyprland's desc: rules,
 # monitors are matched by their EDID text rather than port names.
+#
+# SDDM throws away the output, so errors and the resulting layout go to the journal:
+# journalctl -t Xsetup-monitors
 
 LEFT="25465B003652"  # GS27QCA serial, Hyprland transform 1
 CENTER="G34WQC A"    # Ultrawide model name, it reports no serial behind the KVM
 RIGHT="25355B006220" # GS27QCA serial, Hyprland transform 3
+
+# The size of the layout below
+WIDTH=6320
+HEIGHT=2560
+
+log() {
+    logger -t Xsetup-monitors "$@"
+}
 
 # Print the connected output whose EDID contains the given text
 output_for() {
@@ -25,21 +36,52 @@ output_for() {
     '
 }
 
+# Set up one monitor, with up to three tries. One xrandr call for everything stops at the first
+# monitor that fails, and that left the ultrawide dark: xrandr turns off a monitor that doesn't
+# fit the smaller screen before it moves it, and never got to turn it back on. So each monitor
+# gets its own call, and the screen stays big enough for the old and the new layout.
+place() {
+    for try in 1 2 3; do
+        if err=$(xrandr --fb "$fb" "$@" 2>&1); then
+            return 0
+        fi
+        log "Try $try failed: xrandr --fb $fb $*: $err"
+        sleep 0.5
+    done
+    return 1
+}
+
 left=$(output_for "$LEFT")
 center=$(output_for "$CENTER")
 right=$(output_for "$RIGHT")
 
-set --
-if [ -n "$left" ]; then
-    set -- "$@" --output "$left" --auto --rotate left --pos 0x0
-fi
-if [ -n "$center" ]; then
-    set -- "$@" --output "$center" --auto --primary --pos 1440x640
-fi
-if [ -n "$right" ]; then
-    set -- "$@" --output "$right" --auto --rotate right --pos 4880x0
+if [ -z "$left$center$right" ]; then
+    exit 0
 fi
 
-if [ $# -gt 0 ]; then
-    xrandr "$@"
+fb=$(xrandr --current | awk -v w="$WIDTH" -v h="$HEIGHT" 'NR == 1 {
+    for (i = 1; i < NF; i++) if ($i == "current") { cw = $(i + 1) + 0; ch = $(i + 3) + 0 }
+    print (cw > w ? cw : w) "x" (ch > h ? ch : h)
+}')
+
+if [ -n "$left" ]; then
+    place --output "$left" --auto --rotate left --pos 0x0
 fi
+if [ -n "$center" ]; then
+    place --output "$center" --auto --primary --pos 1440x640
+fi
+if [ -n "$right" ]; then
+    place --output "$right" --auto --rotate right --pos 4880x0
+fi
+
+# Shrink the screen around the monitors, wherever they ended up
+size=$(xrandr --listactivemonitors | awk 'NR > 1 {
+    split($3, g, /[\/x+]/) # width/mm x height/mm + x + y
+    if (g[1] + g[5] > w) w = g[1] + g[5]
+    if (g[3] + g[6] > h) h = g[3] + g[6]
+} END { print w "x" h }')
+if ! err=$(xrandr --fb "$size" 2>&1); then
+    log "xrandr --fb $size failed: $err"
+fi
+
+xrandr --listactivemonitors | log
