@@ -1,38 +1,47 @@
 #!/bin/bash
 # ZSH Aliases
 
+# True if every given command is installed (looks in PATH only, ignores aliases)
+has() {
+  local cmd
+  for cmd in "$@"; do
+    (( $+commands[$cmd] )) || return 1
+  done
+}
+
 # ======== File operations ======== #
+# No check: without trash-put, rm should fail rather than delete for good
 alias rm="trash-put"
-alias cat="bat --paging=never"
-alias ls="eza --icons"
+has bat && alias cat="bat --paging=never"
+has eza && alias ls="eza --icons"
 alias l="ls -lah"
 
 # ======== Auth ======== #
-alias token="pwgen -s 40 1 | xclip -sel clip && echo 'Copied to clipboard.'"
-alias password="pwgen -s 24 1 | xclip -sel clip && echo 'Copied to clipboard.'"
-alias uuid="uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '\n' | xclip -sel clip && echo 'Copied to clipboard.'"
+has pwgen xclip && alias token="pwgen -s 40 1 | xclip -sel clip && echo 'Copied to clipboard.'"
+has pwgen xclip && alias password="pwgen -s 24 1 | xclip -sel clip && echo 'Copied to clipboard.'"
+has uuidgen xclip && alias uuid="uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '\n' | xclip -sel clip && echo 'Copied to clipboard.'"
 
 # ======== Git ======== #
-alias lg="lazygit"
-alias nah="git stash && git stash drop"
+has lazygit && alias lg="lazygit"
+has git && alias nah="git stash && git stash drop"
 
 # ======== Laravel ======== #
-alias art="php artisan"
+has php && alias art="php artisan"
 
 # ======== Editors ======== #
-alias vim="nvim"
+has nvim && alias vim="nvim"
 
 # ======== Terminal ======== #
 alias c="clear"
 alias s="source ~/.zshrc"
 
 # ======== Config shortcuts ======== #
-alias config="cd ${XDG_CONFIG_HOME:-$HOME/.config} && nvim"
-alias nixconf="cd $HOME/.nix && nvim"
+has nvim && alias config="cd ${XDG_CONFIG_HOME:-$HOME/.config} && nvim"
+has nvim && alias nixconf="cd $HOME/.nix && nvim"
 
 # ======== Linux-specific clipboard ======== #
-alias pbcopy="xclip -sel clip"
-alias pbpaste="xclip -sel clip -o"
+has xclip && alias pbcopy="xclip -sel clip"
+has xclip && alias pbpaste="xclip -sel clip -o"
 
 # ======== NPM Auto-switch Node version ======== #
 preexec() {
